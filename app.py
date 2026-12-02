@@ -16,6 +16,16 @@ st.title("Inspeksi Goresan Permukaan Logam Berbasis Citra")
 st.caption("Canny + HOG + SVM. Prototipe indikatif pada dataset MVTec AD, bukan sertifikasi alat. "
            "Area goresan dalam piksel/persen (tanpa skala mm).")
 
+if not hasattr(P, "mask_from_components"):
+    st.error(
+        "Modul `pipeline` yang aktif masih versi lama (fungsi `mask_from_components` tidak ditemukan). "
+        "Streamlit tidak memuat ulang module yang sudah di-import.  \n"
+        "**Offline:** hentikan server dengan Ctrl+C, lalu jalankan lagi "
+        "`python -m streamlit run app.py`.  \n"
+        "**Online:** buka **Manage app → Reboot app**, lalu refresh browser."
+    )
+    st.stop()
+
 MODEL_PATH = C.OUT_DIR / "model.joblib"
 
 
