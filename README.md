@@ -18,6 +18,10 @@ Data: **MVTec AD**, kategori `metal_nut` (kelas `good` dan `scratch`).
 6. Bila bergores: SVM tingkat patch membuat heatmap dan mask, lalu area goresan dihitung (% area objek)
 7. Hasil ditampilkan di dashboard
 
+Fitur dashboard: sumber citra bisa **unggah file atau kamera** (foto HP diputar otomatis sesuai EXIF), slider
+**ambang heatmap** untuk mengatur sensitivitas mask, unduh **mask PNG** dan **ringkasan CSV**, serta histori
+pengujian per sesi (aman untuk Streamlit Cloud). Hasil analisis di-cache per citra agar tidak dihitung ulang.
+
 ## Struktur repositori
 | Berkas | Fungsi |
 |---|---|

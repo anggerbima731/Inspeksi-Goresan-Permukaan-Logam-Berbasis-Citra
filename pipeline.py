@@ -1,6 +1,9 @@
 """Fungsi-fungsi pipeline. Setiap fungsi = satu tahap yang punya hitungan matematikanya di 03_hitung_tangan.py."""
+from io import BytesIO
+
 import cv2
 import numpy as np
+from PIL import Image, ImageOps
 from skimage.feature import hog
 from sklearn.svm import SVC
 
@@ -26,7 +29,20 @@ def load_gray(path, size=C.IMG_SIZE):
 
 
 def load_gray_bytes(data: bytes, size=C.IMG_SIZE):
-    arr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    """Baca citra dari byte unggahan/kamera.
+
+    Decode memakai IMREAD_GRAYSCALE agar identik dengan jalur latih (cv2.imread GRAYSCALE).
+    Bila foto HP punya EXIF orientation, citra diputar dulu lalu di-encode ulang lossless (PNG).
+    """
+    try:
+        pil = Image.open(BytesIO(data))
+        if pil.getexif().get(0x0112, 1) not in (None, 1):
+            buf = BytesIO()
+            ImageOps.exif_transpose(pil).convert("RGB").save(buf, format="PNG")
+            data = buf.getvalue()
+    except Exception:
+        pass
+    arr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_GRAYSCALE)
     if arr is None:
         raise ValueError("File bukan citra yang valid")
     return to_gray_resized(arr, size)
@@ -160,19 +176,15 @@ def object_mask(blur01):
     return ((lab == k) * 255).astype(np.uint8)
 
 
-def segment_scratch(img_u8, patch_clf=None):
-    """Tepi Canny di dalam ROI objek -> (jika ada patch_clf: hanya di jendela berskor > HEAT_THR)
-    -> closing -> buang komponen kecil. Return (mask_goresan, mask_objek, heatmap atau None)."""
-    b = gaussian(normalize(img_u8))
-    obj = object_mask(b)
+def mask_from_components(obj, edge, hm=None, heat_thr=None):
+    """Bentuk mask goresan dari objek + tepi Canny (+ heatmap opsional) pada ambang tertentu.
+    Dipisah dari segment_scratch agar dashboard bisa menggeser ambang heatmap tanpa menghitung ulang."""
+    thr = C.HEAT_THR if heat_thr is None else heat_thr
     k = max(1, C.ROI_ERODE)
     roi = cv2.erode(obj, np.ones((k, k), np.uint8))
-    edge, _ = canny(b)
     e = cv2.bitwise_and(edge, roi)
-    hm = None
-    if patch_clf is not None:
-        hm = scratch_heatmap(img_u8, patch_clf)
-        e = cv2.bitwise_and(e, ((hm > C.HEAT_THR) * 255).astype(np.uint8))
+    if hm is not None:
+        e = cv2.bitwise_and(e, ((hm > thr) * 255).astype(np.uint8))
     ck = max(1, C.CLOSE_K)
     m = cv2.morphologyEx(e, cv2.MORPH_CLOSE, np.ones((ck, ck), np.uint8))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
@@ -180,7 +192,17 @@ def segment_scratch(img_u8, patch_clf=None):
     for i in range(1, n):
         if stats[i, cv2.CC_STAT_AREA] >= C.MIN_COMP_AREA:
             out[lab == i] = 255
-    return out, obj, hm
+    return out
+
+
+def segment_scratch(img_u8, patch_clf=None, heat_thr=None):
+    """Tepi Canny di dalam ROI objek -> (jika ada patch_clf: hanya di jendela berskor > heat_thr)
+    -> closing -> buang komponen kecil. Return (mask_goresan, mask_objek, heatmap atau None)."""
+    b = gaussian(normalize(img_u8))
+    obj = object_mask(b)
+    edge, _ = canny(b)
+    hm = scratch_heatmap(img_u8, patch_clf) if patch_clf is not None else None
+    return mask_from_components(obj, edge, hm, heat_thr), obj, hm
 
 
 def area_percent(scratch_mask, obj_mask):
@@ -234,14 +256,18 @@ def gt_mask_path(img_path):
 
 
 # ---------- 7. Analisis satu citra (dipakai dashboard) ----------
-def analyze(img_u8, bundle):
+def analyze(img_u8, bundle, heat_thr=None):
     f = normalize(img_u8)
     b = gaussian(f)
     edge, thr = canny(b)
     _, _, mag, _ = sobel(b)
     x = extract_features(img_u8, bundle.get("feature_mode"))[None]
     score = float(bundle["clf"].decision_function(x)[0])   # f(x) = w.x + b ; >0 -> goresan
-    mask, obj, hm = segment_scratch(img_u8, bundle.get("patch_clf"))
+    patch_clf = bundle.get("patch_clf")
+    obj = object_mask(b)
+    hm = scratch_heatmap(img_u8, patch_clf) if patch_clf is not None else None
+    mask = mask_from_components(obj, edge, hm, heat_thr)
     return dict(norm=f, blur=b, edge=edge, grad=mag, thr=thr, score=score,
                 label=int(score > 0), mask=mask, obj=obj, heat=hm,
-                area_pct=area_percent(mask, obj))
+                area_pct=area_percent(mask, obj),
+                heat_thr=C.HEAT_THR if heat_thr is None else heat_thr)

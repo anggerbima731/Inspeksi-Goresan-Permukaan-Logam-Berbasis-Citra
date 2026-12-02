@@ -134,9 +134,12 @@ Dua hal yang perlu kamu ucapkan dengan benar di video:
 Gaussian → Sobel → Canny → HOG → heatmap → mask → ground truth. Jalankan setelah Langkah 3 agar heatmap muncul.
 
 ## Langkah 6 — Dashboard
-`streamlit run app.py`. Tab: *Citra asli vs proses*, *Prediksi*, *Area goresan* (mask + heatmap + tombol simpan histori),
-*Confusion matrix*, *Histori pengujian* (unduh CSV). Uji dengan 2–3 citra goresan dan 2 citra bagus **yang tidak terpakai
-sebagai contoh latih** bila ada (mis. sisa `train/good` yang tidak terpilih), agar demo jujur.
+`streamlit run app.py`. **Sumber citra:** unggah file (JPG/PNG/WEBP/BMP) atau ambil langsung dari **kamera**; foto HP
+dengan EXIF orientation diputar otomatis. Tab: *Citra asli vs proses*, *Prediksi* (skor SVM f(x)=w·x+b), *Area goresan*
+(mask + heatmap + **slider ambang heatmap** + unduh mask PNG/ringkasan CSV + simpan histori), *Confusion matrix*,
+*Histori pengujian* (unduh CSV; histori disimpan di `session_state` selama sesi, aman untuk Streamlit Cloud).
+Uji dengan 2–3 citra goresan dan 2 citra bagus **yang tidak terpakai sebagai contoh latih** bila ada
+(mis. sisa `train/good` yang tidak terpilih), agar demo jujur.
 
 Cara kerja lokalisasi: SVM kedua (patch-SVM) menilai jendela 64×64 yang digeser tiap 16 piksel (HOG citra + HOG tepi Canny).
 Skor jendela dirata-rata menjadi **heatmap**; mask akhir = tepi Canny di dalam objek **dan** di daerah heatmap positif.

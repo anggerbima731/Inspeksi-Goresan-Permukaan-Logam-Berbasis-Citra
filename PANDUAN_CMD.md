@@ -181,9 +181,12 @@ python -m streamlit run app.py
 ```
 Browser terbuka otomatis di `http://localhost:8501`. Hentikan dengan **Ctrl+C** di terminal. Jika terminal meminta email,
 cukup tekan Enter. **Jangan** menjalankan `app.py` dengan tombol ▶ Run di VS Code, dan jalankan `02_latih_evaluasi.py` dulu
-(dashboard butuh `hasil\model.joblib`). Tab: *Citra asli vs proses*, *Prediksi*, *Area goresan* (mask + heatmap + tombol simpan histori),
-*Confusion matrix*, *Histori pengujian* (unduh CSV). Uji dengan 2–3 citra goresan dan 2 citra bagus **yang tidak terpakai
-sebagai contoh latih** bila ada (mis. sisa `train/good` yang tidak terpilih), agar demo jujur.
+(dashboard butuh `hasil\model.joblib`). **Sumber citra:** unggah file (JPG/PNG/WEBP/BMP) atau ambil langsung dari
+**kamera**; foto HP dengan EXIF orientation diputar otomatis. Tab: *Citra asli vs proses*, *Prediksi* (skor SVM f(x)=w·x+b),
+*Area goresan* (mask + heatmap + **slider ambang heatmap** + unduh mask PNG/ringkasan CSV + simpan histori),
+*Confusion matrix*, *Histori pengujian* (unduh CSV; histori disimpan di `session_state` selama sesi, aman untuk Streamlit Cloud).
+Uji dengan 2–3 citra goresan dan 2 citra bagus **yang tidak terpakai sebagai contoh latih** bila ada
+(mis. sisa `train/good` yang tidak terpilih), agar demo jujur.
 
 Cara kerja lokalisasi: SVM kedua (patch-SVM) menilai jendela 64×64 yang digeser tiap 16 piksel (HOG citra + HOG tepi Canny).
 Skor jendela dirata-rata menjadi **heatmap**; mask akhir = tepi Canny di dalam objek **dan** di daerah heatmap positif.
