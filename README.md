@@ -7,7 +7,7 @@ Sistem inspeksi visual sederhana yang menentukan apakah foto permukaan logam mem
 dan menghitung luas area goresan. Metode: **Canny + HOG + Support Vector Machine (SVM)**, disajikan lewat dashboard Streamlit.
 Data: **MVTec AD**, kategori `metal_nut` (kelas `good` dan `scratch`).
 
-**Link dashboard:** [https://inspeksi-goresan-permukaan-logam-berbasis-citra.streamlit.app/]
+**Link dashboard:** [Buka dashboard Streamlit](https://inspeksi-goresan-permukaan-logam-berbasis-citra.streamlit.app/)
 
 ## Alur sistem
 1. Unggah citra → grayscale, resize 256×256, normalisasi min-max
@@ -27,6 +27,7 @@ Data: **MVTec AD**, kategori `metal_nut` (kelas `good` dan `scratch`).
 | `02_latih_evaluasi.py` | Cross-validation, confusion matrix, metrik, Dice/IoU, simpan model |
 | `03_hitung_tangan.py` | Hitungan matematika tahap demi tahap beserta verifikasinya |
 | `04_visual_pipeline.py` | Gambar panel tahapan pipeline |
+| `05_evaluasi_lokalisasi.py` | Evaluasi lokalisasi model final (in-sample) + pembanding CV, tulis `segmentasi_final.csv` |
 | `ambil_patch.py` | Mengambil patch 3×3 nyata untuk hitungan tangan |
 | `app.py` | Dashboard Streamlit |
 | `hasil/` | Keluaran evaluasi dan model terlatih (`model.joblib`) |
@@ -55,5 +56,13 @@ MVTec AD dirilis dengan lisensi CC BY-NC-SA 4.0 (non-komersial, wajib atribusi).
 
 ## Keterbatasan
 Sistem ini prototipe indikatif pada dataset MVTec AD, bukan sertifikasi alat. Model dilatih pada citra mur logam dengan latar polos,
-sehingga tidak berlaku untuk jenis objek atau kondisi pencahayaan lain. Jumlah citra goresan kecil, sehingga angka evaluasi
+sehingga tidak berlaku untuk jenis objek atau kondisi pencahayaan lain. Jumlah citra goresan kecil (±23), sehingga angka evaluasi
 bersifat indikatif.
+
+Catatan kejujuran evaluasi:
+- **Klasifikasi** dilaporkan dari stratified 5-fold CV (`hasil/cv_tabel.csv`, `hasil/metrics.json`).
+- **Lokalisasi** punya dua angka yang harus dibaca terpisah: 5-fold CV di `hasil/segmentasi.csv` adalah estimasi generalisasi
+  yang jujur (patch-SVM per fold hanya belajar dari ±18 citra goresan sehingga tidak stabil), sedangkan `hasil/segmentasi_final.csv`
+  berasal dari model final yang dilatih **semua** citra sehingga bersifat **in-sample** (optimistis, sama dengan yang dipakai dashboard).
+- Karena semua 23 citra `scratch` dipakai melatih model final, prediksi dashboard pada citra tersebut bersifat in-sample.
+  Kelas `good` masih punya banyak citra yang tidak dipakai dan bisa dipakai untuk demo yang lebih jujur.

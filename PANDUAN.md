@@ -20,6 +20,7 @@ Instruksi dosen: video harus memuat **hitungan matematikanya**, tidak sedikit.
 | `02_latih_evaluasi.py` | Cross-validation SVM, confusion matrix, metrik, evaluasi segmentasi, simpan model |
 | `03_hitung_tangan.py` | **Bahan matematika video**: langkah hitung + pembuktian terhadap library |
 | `04_visual_pipeline.py` | Gambar panel tahapan pipeline untuk slide/video |
+| `05_evaluasi_lokalisasi.py` | Evaluasi lokalisasi model final (in-sample) + pembanding CV → `segmentasi_final.csv` |
 | `app.py` | Dashboard Streamlit |
 
 ## Langkah 0 — Ketentuan dari lembar tugas (sudah kamu kirim)
@@ -83,7 +84,10 @@ Alternatif kategori: `screw` (`DEFECT = "scratch_head"` atau `"scratch_neck"`).
 - tabel perbandingan **model/parameter** (wajib di rubrik): 3 jenis fitur (HOG citra / HOG peta Canny / gabungan) × linear dan RBF
   (C=1, 10) = 9 baris → pilih yang terbaik dan beri alasannya. Kolom "fitur" juga menjawab pertanyaan "apa kontribusi Canny?";
 - confusion matrix + akurasi/presisi/recall/F1/AUC;
-- Dice/IoU segmentasi: **Canny saja** vs **Canny + patch-SVM**.
+- Dice/IoU segmentasi: **Canny saja** vs **Canny + patch-SVM**. Ada dua skema dan keduanya dilaporkan terpisah:
+  `02` menghasilkan `segmentasi.csv` (5-fold CV = estimasi generalisasi yang jujur; patch-SVM per fold hanya belajar dari
+  ±18 citra goresan sehingga tidak stabil), sedangkan `05_evaluasi_lokalisasi.py` menghasilkan `segmentasi_final.csv`
+  (model final dilatih semua citra = **in-sample**, optimistis, sama dengan yang dipakai dashboard). Jangan menukar tafsirnya.
 
 Eksperimen tambahan yang boleh kamu bahas (ubah `config.py`, jalankan ulang): `GOOD_PER_SCRATCH`, `AUGMENT`, `IMG_SIZE`.
 
@@ -136,7 +140,11 @@ sebagai contoh latih** bila ada (mis. sisa `train/good` yang tidak terpilih), ag
 
 Cara kerja lokalisasi: SVM kedua (patch-SVM) menilai jendela 64×64 yang digeser tiap 16 piksel (HOG citra + HOG tepi Canny).
 Skor jendela dirata-rata menjadi **heatmap**; mask akhir = tepi Canny di dalam objek **dan** di daerah heatmap positif.
-Tanpa patch-SVM, tepi struktur logam (alur, lubang, ulir) ikut terbaca sebagai "goresan" dan area membengkak.
+Tanpa patch-SVM, tepi struktur logam (alur, lubang, ulir) ikut terbaca sebagai "goresan" dan area membengkak (di data ini
+area Canny-saja ±42% vs ground truth ±14%). Namun patch-SVM butuh data latih goresan yang cukup: pada 5-fold CV (latih ±18
+citra) hasilnya tidak stabil (Dice 0,03; 16/23 mask kosong), sedangkan model final yang dilatih semua citra memberi Dice 0,42
+(**in-sample**). Tulis kedua angka apa adanya; jangan mengklaim angka in-sample sebagai generalisasi. Jalankan
+`05_evaluasi_lokalisasi.py` untuk melihat pembandingnya.
 
 ## Langkah 7 — Rekam video (susun mengikuti rubrik)
 Pola setiap bagian matematika: **tampilkan rumus → hitung tangan di patch kecil → tunjukkan program memberi angka yang sama.**

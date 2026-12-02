@@ -107,6 +107,9 @@ if any(g is not None for g in gts):
     print(f"                       | Canny+SVM  : Dice={sd.Dice_patchsvm.mean():.3f}  IoU={sd.IoU_patchsvm.mean():.3f}")
     print(f"  Area goresan rata-rata: GT={sd.area_gt_pct.mean():.2f}%  Canny={sd.area_canny_pct.mean():.2f}%  "
           f"Canny+SVM={sd.area_patchsvm_pct.mean():.2f}%")
+    print("  Catatan: ini 5-fold CV (estimasi generalisasi jujur). Patch-SVM per fold hanya dilatih dari ~18 citra")
+    print("  goresan sehingga tidak stabil. Model final yang dipakai dashboard dilatih semua citra -> in-sample;")
+    print("  angkanya ada di hasil/segmentasi_final.csv (jalankan 05_evaluasi_lokalisasi.py). Laporkan keduanya.")
     patch_clf = P.train_patch_svm(imgs, gts)     # model patch final (semua data)
 else:
     print("\nMask ground truth tidak ditemukan -> lokalisasi memakai Canny saja.")
