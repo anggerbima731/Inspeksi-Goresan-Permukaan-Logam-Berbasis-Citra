@@ -7,7 +7,7 @@ Sistem inspeksi visual sederhana yang menentukan apakah foto permukaan logam mem
 dan menghitung luas area goresan. Metode: **Canny + HOG + Support Vector Machine (SVM)**, disajikan lewat dashboard Streamlit.
 Data: **MVTec AD**, kategori `metal_nut` (kelas `good` dan `scratch`).
 
-**Link dashboard:** [ISI LINK DASHBOARD]
+**Link dashboard:** [https://inspeksi-goresan-permukaan-logam-berbasis-citra.streamlit.app/]
 
 ## Alur sistem
 1. Unggah citra → grayscale, resize 256×256, normalisasi min-max
