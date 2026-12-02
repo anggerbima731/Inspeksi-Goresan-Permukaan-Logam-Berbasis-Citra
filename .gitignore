@@ -1,0 +1,15 @@
+# lingkungan dan cache Python
+.venv/
+__pycache__/
+*.pyc
+
+# dataset dan data sintetis (jangan diunggah; ukuran besar dan berlisensi)
+metal_nut/
+mvtec_anomaly_detection/
+dummy_mvtec/
+*.tar.xz
+
+# keluaran lokal yang tidak perlu
+hasil/history.csv
+hasil/manifest.csv
+.vscode/
